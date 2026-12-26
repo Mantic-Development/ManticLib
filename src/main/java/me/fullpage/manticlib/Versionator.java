@@ -2,6 +2,7 @@ package me.fullpage.manticlib;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import me.fullpage.manticlib.utils.Schedulers;
 import me.fullpage.manticlib.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -26,7 +27,7 @@ public class Versionator {
             LATEST_VERSION = null;
         }
 
-        Bukkit.getScheduler().runTaskTimerAsynchronously(ManticLib.get(), () -> {
+        Schedulers.asyncTimer(ManticLib.get(), () -> {
             try {
                 String latestVersion = getLatestVersion();
                 if (latestVersion != null) {
@@ -42,7 +43,7 @@ public class Versionator {
         if (!ManticLib.get().getConfiguration().isAutoUpdate()) {
             return;
         }
-        Bukkit.getScheduler().runTaskAsynchronously(ManticLib.get(), () -> {
+        Schedulers.async(ManticLib.get(), () -> {
              File directory = new File("plugins");
             if (directory == null || !directory.isDirectory()) {
                 throw new IllegalArgumentException("Directory is null or not a directory");

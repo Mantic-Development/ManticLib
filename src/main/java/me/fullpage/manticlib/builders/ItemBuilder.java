@@ -10,6 +10,7 @@ import me.fullpage.manticlib.utils.SkullUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.enchantments.Enchantment;
@@ -29,6 +30,7 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.logging.Level;
 
 /**
@@ -406,6 +408,32 @@ public class ItemBuilder extends ItemStack {
 
     private static Method SET_CUSTOM_MODEL_DATA = null;
     private static boolean CUSTOM_MODEL_DATA_CHECKED = false;
+    private static final Method SET_ITEM_MODEL = findItemModelSetter();
+
+    private static Method findItemModelSetter() {
+        try {
+            // NamespacedKey itself does not exist before 1.12
+            return ItemMeta.class.getMethod("setItemModel", NamespacedKey.class);
+        } catch (NoSuchMethodException | NoClassDefFoundError ignored) {
+            return null;
+        }
+    }
+
+    /**
+     * Sets a modern resource-pack item model, failing clearly when the running server does not support it.
+     */
+    public ItemBuilder itemModel(@NotNull NamespacedKey model) {
+        Objects.requireNonNull(model, "model");
+        if (SET_ITEM_MODEL == null) throw new UnsupportedOperationException("Item models require a modern Paper API");
+        ItemMeta meta = getItemMeta();
+        try {
+            SET_ITEM_MODEL.invoke(meta, model);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot set the item model", failure);
+        }
+        setItemMeta(meta);
+        return this;
+    }
 
     /**
      * Needs 1.14+ to work.

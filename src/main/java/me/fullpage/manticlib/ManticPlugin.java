@@ -4,6 +4,7 @@ import com.google.common.annotations.Beta;
 import lombok.Getter;
 import me.fullpage.manticlib.command.ManticCommand;
 import me.fullpage.manticlib.settings.Settings;
+import me.fullpage.manticlib.utils.Schedulers;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -47,7 +48,7 @@ public class ManticPlugin extends JavaPlugin {
             getLogger().warning("Interrupted while waiting for settings writes during shutdown");
         }
         HandlerList.unregisterAll(this);
-        getServer().getScheduler().cancelTasks(this);
+        Schedulers.cancelAll(this);
         Set<ManticCommand> toClear = ManticCommand.getCommands(this);
         for (ManticCommand command : toClear) {
             if (command != null) {

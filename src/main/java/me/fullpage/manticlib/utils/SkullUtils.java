@@ -535,7 +535,7 @@ public final class SkullUtils {
         }
 
         try {
-            Bukkit.getScheduler().runTask(ManticLib.get(), () -> {
+            Schedulers.run(ManticLib.get(), () -> {
                 ItemStack head = headFor(id);
 
                 if (head == null) {
@@ -578,7 +578,7 @@ public final class SkullUtils {
         }
 
         try {
-            Bukkit.getScheduler().runTaskTimer(ManticLib.get(), SkullUtils::processQueue, 20L, 20L);
+            Schedulers.timer(ManticLib.get(), SkullUtils::processQueue, 20L, 20L);
             Bukkit.getPluginManager().registerEvents(new JoinListener(), ManticLib.get());
             started = true;
 
@@ -605,7 +605,7 @@ public final class SkullUtils {
 
         ACTIVE.incrementAndGet();
         try {
-            Bukkit.getScheduler().runTaskAsynchronously(ManticLib.get(), () -> {
+            Schedulers.async(ManticLib.get(), () -> {
                 try {
                     Skin skin = fetchSkin(lookup);
                     if (!stopping && lookup.generation == GENERATION.get()) {
@@ -804,7 +804,7 @@ public final class SkullUtils {
         }
 
         try {
-            Bukkit.getScheduler().runTaskLaterAsynchronously(ManticLib.get(), () -> {
+            Schedulers.asyncLater(ManticLib.get(), () -> {
                 long revision = REVISION.get();
 
                 try {

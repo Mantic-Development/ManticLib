@@ -227,6 +227,7 @@ public final class ReflectionUtils {
                     /* 26.1 */ 2, // 26.1.2 (last hotfix)
                     /* 26.2 */ 0, // no hotfix released
                     /* 26.3 */ 0, // no hotfix released
+                    /* 26.4 */ 1, // 26.4.1
             };
 
             if (minorVersion > yearPatches.length) return null;
@@ -415,8 +416,8 @@ public final class ReflectionUtils {
      * @since 2.0.0
      */
     public static void sendPacketSync(@Nonnull Player player, @Nonnull Object... packets) {
-        if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(ManticLib.get(), () -> sendPacketSync(player, packets));
+        if (!Schedulers.owns(player)) {
+            Schedulers.run(ManticLib.get(), player, () -> sendPacketSync(player, packets));
             return;
         }
         MinecraftConnection.sendPacket(player, packets);

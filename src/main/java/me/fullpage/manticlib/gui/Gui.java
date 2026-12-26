@@ -3,6 +3,7 @@ package me.fullpage.manticlib.gui;
 import lombok.Getter;
 import lombok.Setter;
 import me.fullpage.manticlib.builders.ItemBuilder;
+import me.fullpage.manticlib.utils.Schedulers;
 import me.fullpage.manticlib.utils.Utils;
 import me.fullpage.manticlib.wrappers.Pair;
 import me.fullpage.manticlib.wrappers.SoundEffect;
@@ -285,8 +286,8 @@ public class Gui implements Listener, InventoryHolder {
 
     public void show(Player player) {
         Inventory inventory = getInventory();
-        if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(JavaPlugin.getProvidingPlugin(getClass()), () -> show(player));
+        if (!Schedulers.owns(player)) {
+            Schedulers.run(JavaPlugin.getProvidingPlugin(getClass()), player, () -> show(player));
             return;
         }
         player.openInventory(inventory);

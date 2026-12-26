@@ -2,7 +2,6 @@ package me.fullpage.manticlib.utils;
 
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Objects;
 import java.util.Queue;
@@ -14,7 +13,7 @@ public final class MainThreadExecutor implements Executor {
 
     private final Plugin plugin;
     private final Queue<Runnable> queue = new ConcurrentLinkedQueue<>();
-    private volatile BukkitTask task;
+    private volatile Runnable task;
 
     public MainThreadExecutor(Plugin plugin) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -24,7 +23,7 @@ public final class MainThreadExecutor implements Executor {
         if (task != null) {
             return;
         }
-        task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::drain, 1L, 1L);
+        task = Schedulers.timer(plugin, this::drain, 1L, 1L);
     }
 
     @Override
@@ -33,10 +32,10 @@ public final class MainThreadExecutor implements Executor {
     }
 
     public void close() {
-        BukkitTask current = task;
+        Runnable current = task;
         task = null;
         if (current != null) {
-            current.cancel();
+            current.run();
         }
         if (Bukkit.isPrimaryThread()) {
             drain();
